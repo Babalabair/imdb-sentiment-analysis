@@ -5,6 +5,7 @@ FROM python:3.9-slim
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 ENV NLTK_DATA=/app/nltk_data
+ENV PORT=5000
 
 WORKDIR /app
 
@@ -19,9 +20,8 @@ RUN mkdir -p /app/nltk_data && \
 # Copie du reste des fichiers
 COPY . .
 
-# --- CHANGEMENT POUR HUGGING FACE ---
-# Hugging Face attend obligatoirement le port 7860
-EXPOSE 7860
+# Utilise le port défini par Railway
+EXPOSE $PORT
 
-# Commande de lancement modifiée pour le port 7860
-CMD ["gunicorn", "--bind", "0.0.0.0:7860", "--workers", "1", "--threads", "8", "--timeout", "0", "app:app"]
+# Commande flexible qui utilise le port de Railway
+CMD gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 8 --timeout 0 app:app
